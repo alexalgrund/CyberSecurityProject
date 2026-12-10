@@ -130,3 +130,22 @@ MAILERS = {
 LOGIN_REDIRECT_URL = "/"
 LOGOUT_REDIRECT_URL = "/login/"
 LOGIN_URL = "/login/"
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "security_file": {
+            "class": "logging.FileHandler",
+            "filename": BASE_DIR / "security.log",
+        },
+    },
+    "loggers": {
+        "security": {
+            "handlers": ["security_file"],
+            "level": "WARNING",
+        },
+    },
+}
+
+# FLAW 5: Identification and Authentication Failures
+# The application does not limit failed login attempts.
