@@ -1,0 +1,50 @@
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: #f3f4f6;
+        max-width: 700px;
+        margin: 40px auto;
+    }
+
+    label {
+        display: block;
+    }
+</style>
+
+<h1>Notes</h1>
+
+<nav>
+    <a href="/">Home</a> |
+    <a href="/login/">Login</a> |
+    <a href="/register/">Register</a> |
+    <a href="/admin/">Admin</a>
+</nav>
+
+{% if user.is_authenticated %}
+
+    <p>Logged in as: {{ user.username }}</p>
+
+    <form action="/logout/" method="post">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+
+{% endif %}
+
+<hr>
+
+<form action="/" method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <input type="submit" value="Save note">
+</form>
+
+{% if note_list %}
+    <ul>
+    {% for note in note_list %}
+        <li>{{ note.title }} – {{ note.content }}</li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>No notes are available.</p>
+{% endif %}
