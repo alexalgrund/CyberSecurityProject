@@ -8,6 +8,11 @@ from django.dispatch import receiver
 from django.http import HttpResponse
 from django.conf import settings
 from django.http import HttpResponse
+
+from django.db import connection
+from django.shortcuts import render, redirect
+from .models import Note
+from .forms import NoteForm
 # from .models import LoginAttempt
 # from django.contrib.auth import login
 # from django.utils import timezone
@@ -45,8 +50,30 @@ def index(request):
     # FIX 1:
     # note_list = Note.objects.filter(owner=request.user).order_by("-created_at")
 
+    search = request.GET.get("search", "")
+    print("Search input:", repr(search), flush=True)
+
+
+    # FLAW 3: SQL Injection (allows stacked queries like '; DELETE FROM notes_note; --)
+    if search:
+        with connection.cursor() as cursor:
+            cursor.executescript(
+                "SELECT * FROM notes_note WHERE title = '" + search + "'"
+            )
+        note_list = Note.objects.raw(
+            "SELECT * FROM notes_note WHERE title = %s", [search]
+        )
+
+    # FIX 3: Prevent SQL injection using Django ORM / parameterized SQL
+    # if search:
+    #     note_list = note_list.filter(title=search)
+
     context = {"note_list": note_list, "form": form}
+
+    print("Notes:", list(Note.objects.values()), flush=True)
+
     return render(request, "notes/index.html", context)
+
 
 # FIX 2: Hash the password using PBKDF2
 # def hash_password(password):
@@ -72,7 +99,7 @@ def register(request):
             # Password is stored in plaintext
             user.password = form.cleaned_data["password1"]
             # FIX 2: Hash the password before storing it
-            # user.password = hash_password(form.cleaned_data["password1"])
+            # user.set_password(form.cleaned_data["password1"])
             user.save()
             return redirect("/login/")
 
